@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">My Profile</h2>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.name.label }} {{ form.name(class="form-control") }}
+          {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.email.label }} {{ form.email(class="form-control", readonly=True) }}
+          {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% if current_user.role.value == "trainer" %}
+    <div class="mb-3">
+      {{ form.specialty.label }} {{ form.specialty(class="form-control") }}
+      {% for e in form.specialty.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if current_user.role.value == "client" %}
+    <div class="mb-3">
+      {{ form.phone.label }} {{ form.phone(class="form-control") }}
+      {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-2">
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.password.label }} {{ form.password(class="form-control", placeholder="New password") }}
+          {% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.confirm.label }} {{ form.confirm(class="form-control") }}
+          {% for e in form.confirm.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions d-flex justify-content-center mt-3">
+      {{ form.submit(class="btn btn-primary px-4") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

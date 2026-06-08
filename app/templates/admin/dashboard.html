@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h4">Admin Dashboard</h1>
+<p class="text-muted">Manage users and register new accounts.</p>
+<a class="btn btn-success mb-3" href="{{ url_for('auth.register') }}">Create User</a>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <table class="table table-striped table-hover">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role.value }}</td>
+          <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

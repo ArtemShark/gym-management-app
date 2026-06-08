@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+
+    {# Show truncated reset link after successful POST #}
+    {% if sent and reset_url %}
+    <div class="alert alert-info small d-flex align-items-center justify-content-between gap-2" role="alert">
+      <div class="flex-grow-1">
+        <strong>Password reset link:</strong>
+        <a href="{{ reset_url }}"
+          class="text-break d-inline-block"
+          style="max-width:100%"
+          title="{{ reset_url }}">{{ reset_url }}</a>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary"
+              onclick="navigator.clipboard.writeText('{{ reset_url }}')">
+        Copy
+      </button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Reset password</h1>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label }} {{ form.email(class="form-control") }}
+            {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="form-actions d-flex justify-content-end mt-3">
+            {{ form.submit(class="btn btn-warning px-4") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

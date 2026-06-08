@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">{{ 'New Trainer' if is_new else 'Edit Trainer' }}</h2>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.full_name.label }} {{ form.full_name(class="form-control") }}
+          {% for e in form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.email.label }} {{ form.email(class="form-control") }}
+          {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.specialty.label }} {{ form.specialty(class="form-control") }}
+          {% for e in form.specialty.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% if form.password is defined %}
+    <div class="row g-2">
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.password.label }} {{ form.password(class="form-control", placeholder="Set password") }}
+          {% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          {{ form.confirm.label }} {{ form.confirm(class="form-control") }}
+          {% for e in form.confirm.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="form-text mb-2">
+      {% if is_new %}Password is required to create login for this trainer.{% else %}Leave password blank to keep current.{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="form-actions d-flex justify-content-center mt-3">
+      {{ form.submit(class="btn btn-primary px-4") }}
+    </div>
+
+  </form>
+</div>
+{% endblock %}

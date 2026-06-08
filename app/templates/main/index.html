@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="p-4 rounded-3 bg-white shadow-sm">
+  <h1 class="h3">Dashboard</h1>
+
+  {# Tailored subtitle based on role #}
+  {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'client' %}
+    <p class="text-muted">Welcome to GymPro. You can browse available trainers and book sessions.</p>
+  {% else %}
+    <p class="text-muted">Welcome to GymPro. Use the navigation to manage clients and trainers.</p>
+  {% endif %}
+
+  <div class="row g-3 mt-2">
+    {# Hide "Clients" from the client role #}
+    {% if not (current_user.is_authenticated and current_user.role and current_user.role.name == 'client') %}
+      <div class="col-md-6">
+        <div class="border rounded p-3 h-100">
+          <h2 class="h5">Clients</h2>
+          <p>Browse, search, and manage client records.</p>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.clients_list') }}">Open</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="col-md-6 {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'client' %}col-md-12{% endif %}">
+      <div class="border rounded p-3 h-100">
+        <h2 class="h5">Trainers</h2>
+        <p>Find and manage trainers.{% if current_user.is_authenticated and current_user.role and current_user.role.name == 'admin' %} (Admin can add/edit){% endif %}</p>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.trainers_list') }}">Open</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

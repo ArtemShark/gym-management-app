@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h5 mb-3">{{ 'New' if is_new else 'Edit' }} Session</h1>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ form.title.label }} {{ form.title(class="form-control") }}{% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="mb-3">{{ form.starts_at.label }} {{ form.starts_at(class="form-control", type="datetime-local") }}{% for e in form.starts_at.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="mb-3">{{ form.duration_min.label }} {{ form.duration_min(class="form-control") }}{% for e in form.duration_min.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="mb-3">{{ form.capacity.label }} {{ form.capacity(class="form-control") }}{% for e in form.capacity.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+          </div>
+          <div class="mb-3">{{ form.trainer_id.label }} {{ form.trainer_id(class="form-select") }}{% for e in form.trainer_id.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="form-actions d-flex justify-content-center mt-3">{{ form.submit(class="btn btn-primary px-4") }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<script>
+function setMinNow(){
+  const inp = document.querySelector('input[name="starts_at"]');
+  if(!inp) return;
+  const pad = n => (n<10?'0':'')+n;
+  const d = new Date();
+  const local = new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  const min = local.toISOString().slice(0,16);
+  inp.min = min;
+}
+document.addEventListener("DOMContentLoaded", setMinNow);
+</script>

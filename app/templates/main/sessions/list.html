@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Classes</h1>
+  {% if current_user.role.value in ['trainer','admin'] %}
+    <a class="btn btn-success" href="{{ url_for('main.sessions_new') }}">New Session</a>
+  {% endif %}
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-2 mb-3">
+      <div class="col-md-4">
+        <div class="input-group">
+          <span class="input-group-text">Search</span>
+          <input id="q" type="text" class="form-control" placeholder="Title..." value="{{ q or '' }}">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select id="trainer" class="form-select">
+          <option value="0">All trainers</option>
+          {% for t in trainers %}
+          <option value="{{ t.id }}" {% if trainer_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <div class="input-group">
+          <span class="input-group-text">Date</span>
+          <input id="date" type="date" class="form-control" value="{{ date_str or '' }}">
+        </div>
+      </div>
+    </div>
+
+    <table class="table table-striped table-hover align-middle">
+      <thead><tr><th>Title</th><th>Starts</th><th>Duration</th><th>Trainer</th><th>Capacity</th><th class="text-end">Actions</th></tr></thead>
+      <tbody id="sessionsTbody">
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.title }}</td>
+          <td>{{ s.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{{ s.duration_min }} min</td>
+          <td>{{ s.trainer.full_name }}</td>
+          <td>{{ s.capacity - s.bookings|length }} / {{ s.capacity }}</td>
+          <td class="text-end">
+            {% if current_user.role.value in ['trainer','admin'] and (current_user.role.value == 'admin' or (s.trainer.email|lower == current_user.email|lower)) %}
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.sessions_edit', session_id=s.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('main.sessions_delete', session_id=s.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('main.book_session', session_id=s.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-primary" {% if s.capacity - s.bookings|length <= 0 %}disabled{% endif %}>Book</button>
+            </form>
+            <form method="post" action="{{ url_for('main.cancel_booking', session_id=s.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-secondary">Cancel</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function debounce(fn, delay) {
+  let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), delay); };
+}
+async function refreshSessions() {
+  const q = encodeURIComponent(document.getElementById("q").value);
+  const trainer = document.getElementById("trainer").value;
+  const date = document.getElementById("date").value;
+  const res = await fetch(`/api/sessions?q=${q}&trainer_id=${trainer}&date=${encodeURIComponent(date)}`);
+  const data = await res.json();
+  const tbody = document.getElementById("sessionsTbody");
+  const csrf = "{{ csrf_token() }}";
+  const isAdmin = {{ 'true' if current_user.role.value == 'admin' else 'false' }};
+  const isTrainer = {{ 'true' if current_user.role.value == 'trainer' else 'false' }};
+  const myTrainerId = {{ my_trainer_id or 'null' }};
+  tbody.innerHTML = data.map(s => {
+    const canManage = isAdmin || (isTrainer && myTrainerId !== null && s.trainer_id === myTrainerId);
+    const cap = `${s.spots_left} / ${s.capacity}`;
+    return `<tr>
+      <td>${s.title}</td>
+      <td>${s.starts_at}</td>
+      <td>${s.duration_min} min</td>
+      <td>${s.trainer}</td>
+      <td>${cap}</td>
+      <td class="text-end">
+        ${canManage ? `<a class="btn btn-sm btn-outline-primary" href="/sessions/${s.id}/edit">Edit</a>
+        <form method="post" action="/sessions/${s.id}/delete" class="d-inline">
+          <input type="hidden" name="csrf_token" value="${csrf}">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+        </form>` : ``}
+        <form method="post" action="/sessions/${s.id}/book" class="d-inline">
+          <input type="hidden" name="csrf_token" value="${csrf}">
+          <button class="btn btn-sm btn-primary" ${s.spots_left <= 0 ? "disabled" : ""}>Book</button>
+        </form>
+        <form method="post" action="/sessions/${s.id}/cancel" class="d-inline">
+          <input type="hidden" name="csrf_token" value="${csrf}">
+          <button class="btn btn-sm btn-outline-secondary">Cancel</button>
+        </form>
+      </td>
+    </tr>`;
+  }).join("");
+}
+const refreshDebounced = debounce(refreshSessions, 200);
+document.getElementById("q").addEventListener("input", refreshDebounced);
+document.getElementById("trainer").addEventListener("change", refreshSessions);
+document.getElementById("date").addEventListener("change", refreshSessions);
+window.addEventListener("DOMContentLoaded", refreshSessions);
+</script>
+{% endblock %}

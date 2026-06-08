@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="mb-0">Trainers</h2>
+    {% if current_user.role.value == 'admin' %}
+    <a class="btn btn-primary" href="{{ url_for('main.trainers_new') }}">New Trainer</a>
+    {% endif %}
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input id="q" class="form-control" placeholder="Search by name, email or specialty" value="{{ q or '' }}">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Specialty</th>
+          {% if current_user.role.value == 'admin' %}<th class="text-end">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody id="trainersTbody">
+        {% for t in trainers %}
+        <tr>
+          <td>{{ t.full_name }}</td>
+          <td>{{ t.email }}</td>
+          <td>{{ t.specialty or '' }}</td>
+          {% if current_user.role.value == 'admin' %}
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.trainers_edit', trainer_id=t.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('main.trainers_delete', trainer_id=t.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function debounce(fn, delay) { let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), delay); }; }
+async function refreshTrainers() {
+  const q = encodeURIComponent(document.getElementById('q').value);
+  const res = await fetch(`/api/trainers?q=${q}`);
+  const data = await res.json();
+  const tbody = document.getElementById('trainersTbody');
+  const csrf = "{{ csrf_token() }}";
+  const isAdmin = {% if current_user.role.value == 'admin' %}true{% else %}false{% endif %};
+  tbody.innerHTML = data.map(t => {
+    const actions = isAdmin ? `<td class="text-end">
+      <a class="btn btn-sm btn-outline-primary" href="/trainers/${t.id}/edit">Edit</a>
+      <form method="post" action="/trainers/${t.id}/delete" class="d-inline">
+        <input type="hidden" name="csrf_token" value="${csrf}">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+      </form>
+    </td>` : '';
+    return `<tr>
+      <td>${t.full_name}</td>
+      <td>${t.email}</td>
+      <td>${t.specialty || ''}</td>
+      ${actions}
+    </tr>`;
+  }).join('');
+}
+const refreshTrainersDebounced = debounce(refreshTrainers, 200);
+document.getElementById('q').addEventListener('input', refreshTrainersDebounced);
+</script>
+{% endblock %}

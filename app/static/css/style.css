@@ -1,0 +1,12 @@
+.card { border-radius: 1rem; }
+.table { font-size: 0.95rem; }
+.form-actions .btn {
+  min-width: 180px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(13,110,253,0.25);
+  transition: transform .06s ease, box-shadow .2s ease;
+}
+.form-actions .btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 4px 10px rgba(13,110,253,0.2);
+}

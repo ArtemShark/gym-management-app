@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Create account</h1>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="mb-3">{{ form.name.label }} {{ form.name(class="form-control") }}
+{% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">{{ form.email.label }} {{ form.email(class="form-control") }}
+{% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="mb-3">{{ form.password.label }} {{ form.password(class="form-control") }}
+{% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">{{ form.confirm.label }} {{ form.confirm(class="form-control") }}
+{% for e in form.confirm.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            </div>
+          </div>
+          <div class="mb-3">{{ form.role.label }} {{ form.role(class="form-select") }}
+{% for e in form.role.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="d-grid gap-2">{{ form.submit(class="btn btn-success") }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{# form_errors_rendered #}
